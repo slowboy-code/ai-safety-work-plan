@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>우아한형제들 AI 안전작업계획서 v2</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+<style>
+  @font-face{
+    font-family:'BMHANNAPro';
+    src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.2/BMHANNAPro.woff') format('woff');
+    font-weight:normal;font-style:normal;font-display:swap;
+  }
+  :root{
+    --woowa-mint:#0CEFD3;
+    --woowa-mint-deep:#08A794;
+    --woowa-mint-2:#0BD7BE;
+    --woowa-mint-soft:#B0FFEB;
+    --woowa-mint-bg:#E6FFF8;
+    --woowa-blue:#1A7CFF;
+    --woowa-blue-2:#6580FF;
+    --woowa-yellow:#FFC600;
+    --woowa-orange:#FF8400;
+    --woowa-red:#FF403E;
+    --bg:#F4FBFA;
+    --card:#ffffff;
+    --ink:#0f1734;
+    --ink-soft:#5b6280;
+    --line:#dceae8;
+    --shadow:0 8px 24px rgba(8,167,148,.08);
+  }
+  *{box-sizing:border-box;word-break:keep-all}
+  html,body{margin:0;padding:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:linear-gradient(180deg,#E6FFF8,var(--bg) 240px);color:var(--ink);font-size:14px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;word-break:keep-all}
+
+  /* Top bar */
+  .topbar{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:30}
+  .topbar-in{max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .woowa-logo{font-family:'BMHANNAPro',sans-serif;line-height:.92;font-size:13px;text-align:center;padding:6px 10px;border-right:1.5px solid #d8e5e3;white-space:nowrap}
+  .woowa-logo span{display:block}
+  .product{display:flex;align-items:center;gap:10px}
+  .product .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--woowa-mint),var(--woowa-blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;box-shadow:0 4px 14px rgba(12,239,211,.35)}
+  .product .name{font-weight:800;font-size:17px;letter-spacing:-.4px;white-space:nowrap}
+  .product .name .grad{background:linear-gradient(90deg,var(--woowa-mint-deep),var(--woowa-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .product .v{font-size:10px;font-weight:800;color:var(--woowa-mint-deep);background:var(--woowa-mint-bg);padding:2px 6px;border-radius:5px;margin-left:4px;vertical-align:middle}
+  .topbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .tb-btn{padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px;border:1.5px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+  .tb-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .tb-btn.primary{background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;border-color:transparent}
+  .tb-btn.pdf{color:var(--woowa-red);border-color:#ffd1d0}
+  .tb-btn.xlsx{color:var(--woowa-mint-deep);border-color:var(--woowa-mint-2);background:var(--woowa-mint-bg)}
+  .tb-btn.gear{padding:9px 12px}
+
+  /* Layout */
+  main{max-width:1240px;margin:0 auto;padding:24px 28px 80px}
+  .hero{padding:18px 4px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .hero h1{font-size:34px;font-weight:900;margin:0;letter-spacing:-1px;line-height:1.1;white-space:nowrap}
+  .hero h1 .grad{background:linear-gradient(90deg,var(--woowa-mint-deep),var(--woowa-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:6px 0 0;color:var(--ink-soft);font-size:14px}
+  .haz-pills{display:flex;gap:6px;flex-wrap:wrap}
+  .haz-pill{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:12px;color:var(--ink-soft);cursor:pointer;user-select:none;white-space:nowrap}
+  .haz-pill input{accent-color:var(--woowa-mint-deep);margin-right:2px}
+  .haz-pill.on{background:var(--woowa-mint-bg);border-color:var(--woowa-mint-2);color:var(--woowa-mint-deep)}
+
+  /* Section card */
+  .sec{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;background:linear-gradient(135deg,var(--woowa-mint-bg),#fff 70%);border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+  .sec-head .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;font-weight:900;flex-shrink:0}
+  .sec-head .t{font-size:18px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+  .sec-head .sub{font-size:12px;color:var(--ink-soft);margin-left:auto;font-weight:600}
+  .sec-body{padding:22px}
+
+  /* Form grid */
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field label{font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .field label .req{color:var(--woowa-red);margin-left:2px}
+  .field input,.field textarea,.field select{padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#FAFEFD;transition:.15s;width:100%}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--woowa-mint-deep);background:#fff;box-shadow:0 0 0 3px rgba(12,239,211,.12)}
+  .field textarea{resize:vertical;min-height:80px}
+
+  /* Date period (한 줄 고정) */
+  .period-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+  .period-row input[type=date]{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#FAFEFD;font-family:inherit;font-size:13px}
+  .period-row .sep{color:var(--ink-soft);font-weight:700;flex-shrink:0}
+  .period-quick{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+  .period-quick button{padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+  .period-quick button:hover{background:var(--woowa-mint-bg);border-color:var(--woowa-mint-2);color:var(--woowa-mint-deep)}
+
+  /* Equipment - 체크박스 바로 옆에 텍스트 한 줄 */
+  .eq-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .eq{display:inline-flex;align-items:center;width:auto;padding:9px 14px 9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#FAFEFD;cursor:pointer;font-weight:600;font-size:13px;user-select:none;white-space:nowrap;flex:0 0 auto;line-height:1}
+  .eq > input[type=checkbox]{accent-color:var(--woowa-mint-deep);width:15px;height:15px;margin:0 6px 0 0;padding:0;flex:0 0 auto}
+  .eq > span{white-space:nowrap;word-break:keep-all;display:inline}
+  .eq.on{border-color:var(--woowa-mint-2);background:var(--woowa-mint-bg);color:var(--woowa-mint-deep)}
+  .eq-etc{display:inline-flex;align-items:center;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#FAFEFD;font-weight:600;font-size:13px;white-space:nowrap;flex:0 0 auto;line-height:1}
+  .eq-etc > input[type=checkbox]{margin:0 6px 0 0;width:15px;height:15px}
+  .eq-etc > input[type=text]{border:none;background:transparent;font-family:inherit;font-size:12px;width:120px;padding:0;margin-left:4px}
+
+  /* Risk assessment table */
+  .ra-launch{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;border:2px dashed var(--woowa-mint-2);border-radius:16px;background:var(--woowa-mint-bg);margin-bottom:14px}
+  .ra-launch .ico{font-size:36px}
+  .ra-launch .t{font-weight:800;font-size:16px}
+  .ra-launch .d{color:var(--ink-soft);font-size:13px;text-align:center;line-height:1.6}
+  .ra-launch .btn{padding:12px 22px;background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;border-radius:10px;font-weight:800;font-size:14px}
+  .ra-launch .ai-badge{display:inline-block;font-size:10px;font-weight:800;color:var(--woowa-orange);background:#fff5e6;padding:3px 8px;border-radius:99px;margin-left:6px}
+
+  table.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13px;border:1px solid var(--line)}
+  table.tbl th{background:linear-gradient(135deg,var(--woowa-mint-bg),#d6f7ef);padding:11px 8px;font-weight:800;border:1px solid var(--line);text-align:center;color:var(--woowa-mint-deep);white-space:nowrap}
+  table.tbl td{padding:9px;border:1px solid var(--line);vertical-align:top}
+  table.tbl td.c{text-align:center;font-weight:800}
+  table.tbl td input,table.tbl td textarea{width:100%;border:none;background:transparent;font-family:inherit;font-size:13px;padding:4px;resize:vertical}
+  table.tbl td input:focus,table.tbl td textarea:focus{outline:none;background:var(--woowa-mint-bg)}
+  table.tbl td ul{margin:0;padding-left:18px}
+  .lvl{display:inline-block;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;min-width:46px;text-align:center;white-space:nowrap}
+  .lvl.low{background:var(--woowa-mint-bg);color:var(--woowa-mint-deep)}
+  .lvl.mid{background:#FFF5D6;color:#B07A00}
+  .lvl.high{background:#FFE4CC;color:#C45A00}
+  .lvl.crit{background:#FFD9D8;color:#C72623}
+  .small-btn{padding:5px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12px;color:var(--ink-soft);white-space:nowrap}
+  .small-btn.del{color:var(--woowa-red);border-color:#ffd1d0}
+  .small-btn.add{color:var(--woowa-mint-deep);border-color:var(--woowa-mint-2);background:var(--woowa-mint-bg)}
+  .small-btn:hover{transform:translateY(-1px)}
+
+  /* Safety checklist matrix */
+  .matrix{display:grid;gap:10px}
+  .mrow{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#FAFEFD;transition:.15s}
+  .mrow.dim{opacity:.45}
+  .mrow.req{border-color:var(--woowa-mint-2);background:var(--woowa-mint-bg)}
+  .mrow .lbl{font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .mrow .lbl .badge{font-size:10px;padding:2px 6px;border-radius:99px;background:var(--woowa-red);color:#fff;font-weight:800}
+  .mrow.req .lbl .badge{background:var(--woowa-mint-deep)}
+  .mrow .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+  .chk{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-weight:600;font-size:13px;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chk input{accent-color:var(--woowa-mint-deep);flex-shrink:0}
+  .chk.on{border-color:var(--woowa-mint-2);background:var(--woowa-mint-bg);color:var(--woowa-mint-deep)}
+
+  /* 안전관리기준 */
+  .rules{counter-reset:r;display:flex;flex-direction:column;gap:8px}
+  .rule{padding:12px 14px 12px 50px;border-radius:10px;background:#FAFEFD;border:1px solid var(--line);position:relative;font-size:13px;line-height:1.55;color:var(--ink)}
+  .rule::before{counter-increment:r;content:counter(r);position:absolute;left:14px;top:13px;background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;width:24px;height:24px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px}
+  .rule b{color:var(--woowa-mint-deep)}
+  .rule a{color:var(--woowa-blue);font-weight:700;text-decoration:underline}
+
+  /* Worker roster */
+  .roster th, .roster td{padding:8px}
+  .sig-pad{border:1.5px dashed var(--line);border-radius:8px;background:#fff;width:100%;height:60px;cursor:crosshair}
+  .sig-pad-wrap{position:relative}
+  .sig-clear{position:absolute;top:4px;right:4px;font-size:11px;background:#fff;border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:var(--ink-soft)}
+
+  /* Pledge */
+  .pledge{padding:18px;background:linear-gradient(135deg,var(--woowa-mint-bg),#fff);border:1.5px solid var(--woowa-mint-2);border-radius:14px;margin-top:12px}
+  .pledge .pt{font-weight:800;font-size:15px;text-align:center;line-height:1.6}
+  .pledge .date{text-align:center;margin-top:14px;font-weight:700}
+  .pledge .signs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .pledge .sign-card{background:#fff;padding:12px;border:1px solid var(--line);border-radius:10px}
+  .pledge .sign-card label{font-size:12px;font-weight:800;color:var(--woowa-mint-deep);display:block;margin-bottom:6px}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,52,.55);display:none;align-items:flex-start;justify-content:center;padding:24px;z-index:60;overflow-y:auto}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:20px;max-width:1100px;width:100%;padding:0;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.25);margin-bottom:24px}
+  .modal.sm{max-width:640px}
+  .modal-header{padding:18px 24px;background:linear-gradient(135deg,var(--woowa-mint-bg),#fff);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .modal-header h3{margin:0;font-size:18px;font-weight:800}
+  .modal-header .close{font-size:24px;background:none;border:none;color:var(--ink-soft);cursor:pointer;padding:4px 10px;border-radius:8px}
+  .modal-header .close:hover{background:#f4f7f6}
+  .modal-body{padding:24px;max-height:80vh;overflow-y:auto}
+
+  /* Wizard */
+  .wstep{display:none}
+  .wstep.active{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .step-progress{display:flex;justify-content:center;gap:6px;margin-bottom:18px}
+  .step-progress span{width:24px;height:4px;border-radius:99px;background:#dceae8}
+  .step-progress span.on{background:linear-gradient(90deg,var(--woowa-mint-deep),var(--woowa-blue))}
+  .pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pick{border:1.5px solid var(--line);border-radius:14px;padding:30px 18px;text-align:center;cursor:pointer;background:#FAFEFD;display:flex;flex-direction:column;align-items:center;gap:8px;transition:.15s}
+  .pick:hover{transform:translateY(-2px);border-color:var(--woowa-mint);background:#fff;box-shadow:0 6px 18px rgba(12,239,211,.15)}
+  .pick .ico{width:48px;height:48px;border-radius:14px;background:var(--woowa-mint-bg);display:flex;align-items:center;justify-content:center;color:var(--woowa-mint-deep);font-size:22px}
+  .pick .t{font-weight:800;font-size:16px}
+  .pick .d{font-size:12px;color:var(--ink-soft)}
+  .pick.method.mint{background:#E6FFF8;border-color:#B0FFEB}
+  .pick.method.mint .big{color:var(--woowa-mint-deep)}
+  .pick.method.mint .small{color:var(--woowa-mint-deep);font-style:italic;font-weight:700}
+  .pick.method.blue{background:#E3EEFF;border-color:#B8D4FF}
+  .pick.method.blue .big{color:var(--woowa-blue)}
+  .pick.method.blue .small{color:var(--woowa-blue);font-style:italic;font-weight:700}
+  .pick.method .big{font-size:30px;font-weight:900;letter-spacing:-1px}
+  .pick.method .small{font-size:13px}
+  .opt{border:1.5px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;background:#FAFEFD;cursor:pointer;font-weight:700;color:var(--ink);transition:.15s;font-size:13px;white-space:nowrap}
+  .opt:hover{background:#fff;border-color:var(--woowa-mint-2)}
+  .opt.active{background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;border-color:transparent}
+  .wactions{display:flex;justify-content:space-between;margin-top:22px;gap:10px;flex-wrap:wrap}
+  .wbtn{padding:12px 20px;border-radius:12px;font-weight:800;font-size:14px;white-space:nowrap}
+  .wbtn-primary{background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;flex:1.4}
+  .wbtn-ghost{background:#EAF6F4;color:var(--ink);min-width:120px}
+  .wbtn-light{background:#fff;border:1.5px solid var(--woowa-mint-2);color:var(--woowa-mint-deep)}
+  .wbtn-ai{background:linear-gradient(135deg,var(--woowa-orange),var(--woowa-red));color:#fff;flex:1}
+  .wbtn-ai:disabled{opacity:.5;cursor:not-allowed}
+  .hazard-block{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#FAFEFD}
+  .hazard-block .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+  .hazard-block .num{background:var(--woowa-mint-bg);color:var(--woowa-mint-deep);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px;white-space:nowrap}
+  .hazard-block .rm{color:var(--woowa-red);font-weight:700;font-size:12px}
+  .hazard-block textarea{min-height:64px;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:13px;background:#fff;resize:vertical}
+  .hazard-block .scoring{display:flex;gap:10px;margin-top:8px;align-items:center;font-size:12px;color:var(--ink-soft);flex-wrap:wrap}
+  .hazard-block .scoring select{padding:5px 8px;border-radius:6px;border:1px solid var(--line);font-size:12px;background:#fff}
+  .suggested{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sugg-chip{padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:11px;cursor:pointer;color:var(--ink);text-align:left;line-height:1.4}
+  .sugg-chip:hover{background:var(--woowa-mint-bg);border-color:var(--woowa-mint-2);color:var(--woowa-mint-deep)}
+  .sugg-chip.added{background:var(--woowa-mint-bg);border-color:var(--woowa-mint-2);color:var(--woowa-mint-deep);position:relative;padding-left:22px}
+  .sugg-chip.added::before{content:"✓";position:absolute;left:8px;top:5px;font-weight:900;color:var(--woowa-mint-deep)}
+  .selected-tags .tag{display:inline-flex;background:var(--woowa-mint-bg);color:var(--woowa-mint-deep);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;margin-right:5px;margin-bottom:5px}
+
+  /* Settings */
+  .set-section{margin-bottom:18px;padding:14px;background:#FAFEFD;border:1px solid var(--line);border-radius:12px}
+  .set-section h4{margin:0 0 10px;font-size:14px;font-weight:800;color:var(--woowa-mint-deep)}
+  .set-section p{margin:0 0 10px;font-size:12px;color:var(--ink-soft);line-height:1.6}
+  .set-section input,.set-section select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:13px;margin-bottom:8px}
+  .ai-status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
+  .ai-status.on{background:var(--woowa-mint-bg);color:var(--woowa-mint-deep)}
+  .ai-status.off{background:#fff0f0;color:var(--woowa-red)}
+
+  /* AI loading */
+  .ai-loading{display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:10px;background:linear-gradient(135deg,#fff5e6,var(--woowa-mint-bg));border-radius:14px;margin:14px 0}
+  .ai-loading.show{display:flex}
+  .ai-loading .spinner{width:40px;height:40px;border:4px solid #ffd9c7;border-top-color:var(--woowa-orange);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ai-loading .txt{font-weight:800;color:var(--woowa-orange)}
+  .ai-loading .sub{font-size:12px;color:var(--ink-soft)}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:linear-gradient(135deg,var(--woowa-mint-deep),var(--woowa-blue));color:#fff;padding:11px 18px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 18px 40px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  .toast.err{background:var(--woowa-red)}
+
+  footer{text-align:center;padding:18px;color:var(--ink-soft);font-size:12px}
+
+  @media print{
+    body{background:#fff}
+    .topbar,.tb-btn{box-shadow:none}
+    .topbar .actions,.ra-launch,.small-btn,.period-quick{display:none !important}
+    .sec{box-shadow:none;break-inside:avoid;page-break-inside:avoid;border:1px solid #999}
+    .sec-head{background:#f0f0f0}
+    main{padding:0;max-width:100%}
+  }
+  @media (max-width:780px){
+    .topbar-in{padding:12px 16px;flex-wrap:wrap}
+    main{padding:18px 14px 60px}
+    .hero h1{font-size:26px;white-space:normal}
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .mrow{grid-template-columns:1fr}
+    .pick-grid,.pick3{grid-template-columns:1fr}
+    .pledge .signs{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== Top Bar ============== -->
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="woowa-logo" title="우아한형제들"><span>우아한</span><span>형제들</span></div>
+      <div class="product">
+        <div class="mark">🛡</div>
+        <div class="name"><span>AI</span> <span class="grad">SAFETY</span><span class="v">v2</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="tb-btn gear" id="settingsBtn" title="AI 설정">⚙️</button>
+      <button class="tb-btn" id="loadBtn">📂 불러오기</button>
+      <button class="tb-btn" id="saveBtn">💾 임시저장</button>
+      <button class="tb-btn xlsx" id="xlsxBtn">📊 Excel</button>
+      <button class="tb-btn pdf" id="pdfBtn">📄 PDF</button>
+      <button class="tb-btn primary" id="printBtn">🖨️ 인쇄</button>
+    </div>
+  </div>
+</div>
+
+<main id="docRoot">
+  <div class="hero">
+    <div>
+      <h1>우아한형제들 <span class="grad">안전작업계획서</span></h1>
+      <p>협력업체 작업 전 위험성평가 + 안전조치 계획을 한 번에 작성하는 통합 양식 · 산업안전보건법 제36조 기반</p>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:800;color:var(--ink-soft);margin-bottom:6px">▶ 위험작업 해당여부 (해당 시 체크)</div>
+      <div class="haz-pills" id="hazPills"></div>
+    </div>
+  </div>
+
+  <!-- ============== 1. 작업개요 및 기본정보 ============== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="t"><span class="num">1</span> 작업개요 및 기본정보</div>
+      <div class="sub">필수 항목을 모두 입력해주세요</div>
+    </div>
+    <div class="sec-body">
+      <div class="grid g3">
+        <div class="field"><label>작업허가부서<span class="req">*</span></label><input type="text" data-k="dept" placeholder="예: 시설관리팀"></div>
+        <div class="field"><label>주관부서 담당자<span class="req">*</span></label><input type="text" data-k="owner" placeholder="예: 홍길동"></div>
+        <div class="field"><label>담당자 연락처<span class="req">*</span></label><input type="text" data-k="ownerTel" placeholder="010-0000-0000"></div>
+        <div class="field"><label>협력업체명<span class="req">*</span></label><input type="text" data-k="vendor" placeholder="예: ○○건설(주)"></div>
+        <div class="field"><label>협력사 감독자<span class="req">*</span></label><input type="text" data-k="supervisor" placeholder="예: 김감독"></div>
+        <div class="field"><label>감독자 연락처<span class="req">*</span></label><input type="text" data-k="supervisorTel" placeholder="010-0000-0000"></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px">
+        <div class="field">
+          <label>작업기간<span class="req">*</span></label>
+          <div class="period-row">
+            <input type="date" data-k="startDate" id="startDate">
+            <span class="sep">~</span>
+            <input type="date" data-k="endDate" id="endDate">
+          </div>
+          <div class="period-quick">
+            <button onclick="setPeriod(1)">+1일</button>
+            <button onclick="setPeriod(3)">+3일</button>
+            <button onclick="setPeriod(7)">+1주</button>
+            <button onclick="setPeriod(30)">+1개월</button>
+            <button onclick="setPeriod(90)">+3개월</button>
+            <button onclick="setPeriod(180)">+6개월</button>
+            <button onclick="setPeriod(365)">+1년</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>작업장소<span class="req">*</span></label>
+          <input type="text" data-k="location" placeholder="예: 본사 IDC 3층 서버실 외함 설치">
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px">
+        <div class="field"><label>작업내용<span class="req">*</span></label><textarea data-k="workDesc" placeholder="작업 내용을 구체적으로 상세히 기재해주세요&#10;예: 3층 서버실 천장형 에어컨 신규 설치, 기존 분전반 차단기 교체"></textarea></div>
+        <div class="field"><label>작업 투입 인원<span class="req">*</span></label><input type="number" min="1" data-k="workerCount" placeholder="명 (예: 5)"></div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label>투입장비 (해당 항목 모두 선택)</label>
+        <div class="eq-grid" id="equipGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== 2. 유해/위험성 확인 및 안전대책 ============== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="t"><span class="num">2</span> 유해·위험성 확인 및 안전대책</div>
+      <div class="sub">AI 위험성평가 도구로 자동 작성</div>
+    </div>
+    <div class="sec-body">
+      <div class="ra-launch" id="raLaunch">
+        <div class="ico">🤖</div>
+        <div class="t">AI 위험성평가 도구로 자동 작성하기 <span class="ai-badge" id="aiStatusBadge">AI 미설정</span></div>
+        <div class="d">위험작업 종류·일반사항을 입력하면 위험요인과 안전대책이 자동 생성됩니다.<br>API 설정 시 LLM이 작업 사진까지 분석하여 더 정확한 위험요인을 도출합니다.</div>
+        <button class="btn" id="openRaBtn">⊕ AI 위험성평가 시작</button>
+      </div>
+      <table class="tbl" id="raTable">
+        <thead>
+          <tr>
+            <th style="width:120px">공정/작업</th>
+            <th>작업 시 위험성</th>
+            <th style="width:60px">중대성</th>
+            <th style="width:60px">가능성</th>
+            <th style="width:80px">위험도</th>
+            <th>안전대책</th>
+            <th style="width:50px"></th>
+          </tr>
+        </thead>
+        <tbody id="raTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============== 3. 안전조치 주요사항 ============== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="t"><span class="num">3</span> 안전조치 주요사항</div>
+      <div class="sub">위험작업 체크 시 해당 항목 필수 확인</div>
+    </div>
+    <div class="sec-body">
+      <p style="margin:0 0 12px;color:var(--ink-soft);font-size:13px">작업 내용에 따른 안전조치 사항을 확인 후 ✓ 체크해주세요. 상단에서 위험작업으로 체크한 항목은 <b style="color:var(--woowa-mint-deep)">필수</b> 표시됩니다.</p>
+      <div class="matrix" id="matrix"></div>
+    </div>
+  </section>
+
+  <!-- ============== 4. 우아한형제들 안전관리기준 ============== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="t"><span class="num">4</span> 우아한형제들 안전관리기준</div>
+      <div class="sub">필수 준수 사항</div>
+    </div>
+    <div class="sec-body">
+      <div class="rules">
+        <div class="rule">업체는 <b>작업 감독자</b>를 고정 입회하도록 하여 작업장의 안전을 감독하여야 한다.</div>
+        <div class="rule">업체의 <b>작업 감독자 및 근로자</b>는 작업 중 안전사고 예방을 위하여 작업 시작 전 안전 교육을 이수하여야 함.</div>
+        <div class="rule">업체의 <b>모든 작업자</b>는 적합한 <b>개인 안전장구 또는 보호구</b>를 착용한 후 작업하여야 함.</div>
+        <div class="rule">업체는 <b>작업 전 위험요인을 스스로 확인·제거</b>하며, <b>투입 장비의 결함 여부를 점검</b>하여야 함.</div>
+        <div class="rule">작업구역내 비상로 확보 및 정리정돈을 유지하며 위험물은 별도의 지정 장소에 격리 보관하여야 함.</div>
+        <div class="rule">업체는 전기 시설물 취급 시 담당부서의 승인 후 사용하여야 함.</div>
+        <div class="rule">모든 작업자는 재해발생의 급박한 위험이 있을 경우 도급부서 담당자에게 작업 중지를 요청할 수 있으며, 작업 중 불안전한 상태 발견 시 즉시 작업을 중지하고 보고하여야 함.</div>
+        <div class="rule">작업별 상세 안전관리기준은 우아한형제들 사내안전기준인 <a href="https://docs.google.com/presentation/d/e/2PACX-1vSmUePuxCbtwUDdLVuhMEy6XlQovY7HD9uB3uX6i4sP0Obdabc1GYV1DeI3sNq8sA/pub?start=true&loop=true&delayms=15000" target="_blank">[작업유형별 작업기준]</a>을 반드시 확인하여 준수하여야 함.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== 5. 작업 근로자 명부 ============== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="t"><span class="num">5</span> 작업 근로자 명부</div>
+      <div class="sub"><button class="small-btn add" id="addWorker">+ 작업자 추가</button></div>
+    </div>
+    <div class="sec-body">
+      <table class="tbl roster">
+        <thead><tr>
+          <th style="width:110px">구분</th>
+          <th style="width:140px">성명</th>
+          <th style="width:150px">연락처</th>
+          <th>건설기초안전교육 이수 여부</th>
+          <th style="width:140px">서명</th>
+          <th style="width:50px"></th>
+        </tr></thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============== 6. 서약 및 서명 ============== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="t"><span class="num">6</span> 서약 및 서명</div>
+      <div class="sub">① 작성자(수급업체)만 서명 → ② PDF로 출력 → ③ 담당자에게 메일 전달</div>
+    </div>
+    <div class="sec-body">
+      <div class="pledge">
+        <div class="pt">작업 진행 시 안전작업계획서 및 안전준수기준에 따라<br>성실히 작업 수행할 것을 서약합니다</div>
+        <div class="date">
+          <input type="date" data-k="signDate" style="border:none;border-bottom:2px solid var(--woowa-mint-deep);background:transparent;font-size:15px;font-weight:800;text-align:center;padding:4px 8px;font-family:inherit">
+        </div>
+        <div class="signs">
+          <!-- 작성자: 입력 -->
+          <div class="sign-card">
+            <label>① 작성자 <span style="font-size:10px;color:var(--ink-soft);font-weight:700;margin-left:4px">(수급업체 담당자)</span></label>
+            <div class="grid g2" style="gap:8px">
+              <div class="field"><label>소속</label><input type="text" data-k="writerOrg" placeholder="예: ○○건설(주)"></div>
+              <div class="field"><label>성명</label><input type="text" data-k="writerName" placeholder="예: 홍길동"></div>
+            </div>
+            <div class="sig-pad-wrap" style="margin-top:8px">
+              <canvas class="sig-pad" id="sigWriter"></canvas>
+              <button class="sig-clear" onclick="clearSig('Writer')">지우기</button>
+            </div>
+          </div>
+          <!-- 확인자: PDF 출력 후 담당자가 직접 작성 (작성자는 비워둠) -->
+          <div class="sign-card" style="background:#F7FAFF;border:1.5px dashed var(--woowa-blue)">
+            <label style="color:var(--woowa-blue)">② 확인자 <span style="font-size:10px;color:var(--ink-soft);font-weight:700;margin-left:4px">(우아한형제들 주관부서 담당자가 작성)</span></label>
+            <div class="grid g2" style="gap:8px">
+              <div class="field"><label>소속</label><div style="padding:11px 14px;border:1.5px dashed #B8D4FF;border-radius:10px;background:#fff;color:#aac3eb;font-size:12px;font-style:italic;min-height:40px">담당자 직접 작성</div></div>
+              <div class="field"><label>성명</label><div style="padding:11px 14px;border:1.5px dashed #B8D4FF;border-radius:10px;background:#fff;color:#aac3eb;font-size:12px;font-style:italic;min-height:40px">담당자 직접 작성</div></div>
+            </div>
+            <div style="margin-top:8px;border:1.5px dashed #B8D4FF;border-radius:8px;background:#fff;height:60px;display:flex;align-items:center;justify-content:center;color:#aac3eb;font-size:12px;font-style:italic">담당자 서명란 (비워두기)</div>
+          </div>
+        </div>
+
+        <!-- PDF 전달 안내 -->
+        <div style="margin-top:20px;padding:18px 20px;background:linear-gradient(135deg,var(--woowa-mint-bg),#EAF3FF);border:1.5px dashed var(--woowa-blue);border-radius:14px">
+          <div style="font-weight:800;color:var(--woowa-blue);font-size:15px;margin-bottom:8px">📨 작성 완료 후 — 주관부서 담당자에게 제출</div>
+          <div style="font-size:13px;color:var(--ink-soft);line-height:1.7">
+            ① 위 작성자 서명까지 완료한 뒤 →<br>
+            ② 상단의 <b>📄 PDF</b> 버튼으로 PDF 파일을 저장 →<br>
+            ③ 저장된 PDF를 우아한형제들 <b>주관부서 담당자</b>에게 메일·카카오톡 등으로 전달 →<br>
+            ④ 담당자가 PDF를 검토한 뒤 확인자 서명란에 서명하여 최종 보관
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center">
+            <button class="tb-btn primary" id="submitBtn" style="font-size:14px;padding:11px 18px;font-weight:800">📄 PDF로 저장하기 (제출용)</button>
+            <button class="tb-btn" id="emailBtn" style="font-size:12px;padding:9px 14px">📧 메일 작성 열기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 우아한형제들 안전보건팀 · AI SAFETY 안전작업계획서 v2.0 · 산업안전보건법 제36조 기반
+</footer>
+
+<!-- ============== 위험성평가 Wizard 모달 ============== -->
+<div class="modal-bg" id="raModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🤖 AI 위험성평가 — 빈도강도법 <span id="matrixLabel">5x5</span></h3>
+      <button class="close" onclick="closeRa()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- W1: 모드 -->
+      <section class="wstep active" id="w1">
+        <div class="step-progress"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+        <h2 style="text-align:center;margin:0 0 18px;font-size:18px">어떤 방식으로 진행할까요?</h2>
+        <div class="pick-grid">
+          <div class="pick" data-mode="photo"><div class="ico">📷</div><div class="t">사진으로 평가</div><div class="d">현장 사진 분석 기반</div></div>
+          <div class="pick" data-mode="text"><div class="ico">📝</div><div class="t">사진 없이 평가</div><div class="d">예상 위험 설명 기반</div></div>
+        </div>
+      </section>
+
+      <!-- W2: 매트릭스 -->
+      <section class="wstep" id="w2">
+        <div class="step-progress"><span class="on"></span><span class="on"></span><span></span><span></span><span></span></div>
+        <h2 style="text-align:center;margin:0 0 18px;font-size:18px">평가 방식 선택</h2>
+        <div class="pick-grid">
+          <div class="pick method mint" data-matrix="3"><div class="big">3 x 3</div><div class="small">중대성(3) × 가능성(3)</div><div class="d" style="margin-top:6px">소규모 작업에 적합</div></div>
+          <div class="pick method blue" data-matrix="5"><div class="big">5 x 5</div><div class="small">중대성(5) × 가능성(5)</div><div class="d" style="margin-top:6px">정밀 분석에 권장</div></div>
+        </div>
+        <div class="wactions"><button class="wbtn wbtn-ghost" onclick="wgo(1)">← 이전으로</button><div></div></div>
+      </section>
+
+      <!-- W3: 작업 종류 (산업 단계 제거됨) -->
+      <section class="wstep" id="w3">
+        <div class="step-progress"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <h2 style="margin:0 0 4px;font-size:18px">공사 작업의 종류 선택 <span style="color:var(--woowa-blue);font-size:13px">(중복 가능)</span></h2>
+        <p style="color:var(--ink-soft);font-size:13px;margin:0 0 14px">상단에서 위험작업으로 체크한 항목은 <span style="color:var(--woowa-mint-deep);font-weight:800">자동 선택</span>됩니다. 추가 작업도 선택해주세요.</p>
+        <div class="pick3" id="workList"></div>
+        <div class="wactions">
+          <button class="wbtn wbtn-ghost" onclick="wgo(2)">← 이전으로</button>
+          <button class="wbtn wbtn-primary" id="toGeneral">다음 단계 →</button>
+        </div>
+      </section>
+
+      <!-- W4: 일반사항 + 사진 -->
+      <section class="wstep" id="w4">
+        <div class="step-progress"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+        <h2 style="margin:0 0 6px;font-size:18px">일반적인 사항 입력</h2>
+        <div class="selected-tags" id="selectedTags" style="margin-bottom:10px"></div>
+        <p style="color:var(--ink-soft);font-size:13px;margin:0 0 10px">현장 상황·작업 환경·인원·시간대 등을 입력하면 분석에 반영됩니다.</p>
+        <textarea id="generalText" placeholder="예: 본사 신축현장 5층 외벽 작업, 4명 투입, 풍속 8m/s 이하 작업, 비계 위 작업 다수&#10;예: 24시간 운영 IDC 정전작업, 활선 인접 구간 있음, 작업 인원 3명" style="width:100%;padding:14px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;min-height:90px;resize:vertical;background:#FAFEFD"></textarea>
+
+        <div id="photoArea" style="display:none;margin-top:14px">
+          <p style="font-weight:700;margin:0 0 8px;color:var(--woowa-mint-deep)">📷 작업 현장 사진 첨부 (선택, AI 분석 시 정확도 향상)</p>
+          <div id="photoDrop" style="border:2px dashed var(--woowa-mint-2);border-radius:14px;padding:24px;background:var(--woowa-mint-bg);text-align:center;cursor:pointer">
+            <div style="font-size:28px">📤</div>
+            <div style="font-weight:700;margin-top:6px">사진 끌어다 놓기 또는 클릭하여 업로드</div>
+            <div style="font-size:12px;color:var(--ink-soft)">JPG, PNG · 다중 선택 가능</div>
+            <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
+          </div>
+          <div id="photoThumbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px"></div>
+        </div>
+
+        <div class="wactions">
+          <button class="wbtn wbtn-ghost" onclick="wgo(3)">← 이전으로</button>
+          <button class="wbtn wbtn-primary" id="toHazards">다음 단계 →</button>
+        </div>
+      </section>
+
+      <!-- W5: 위험요인 입력 -->
+      <section class="wstep" id="w5">
+        <div class="step-progress"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;flex-wrap:wrap;gap:8px">
+          <div>
+            <h2 style="margin:0;font-size:18px">예상되는 위험 작성</h2>
+            <p style="color:var(--ink-soft);font-size:12px;margin:4px 0 0">💡 <b>자주 발생</b> 칩을 클릭하면 새 위험요인이 <b>누적 추가</b>됩니다 (여러 개 선택 가능)</p>
+          </div>
+          <button class="wbtn wbtn-ai" id="aiAnalyzeBtn" type="button">🤖 AI로 자동 분석</button>
+        </div>
+
+        <div class="ai-loading" id="aiLoading">
+          <div class="spinner"></div>
+          <div class="txt">AI가 위험요인을 분석하고 있습니다...</div>
+          <div class="sub">선택한 작업과 일반사항을 바탕으로 위험요인을 도출하는 중입니다 (10-20초)</div>
+        </div>
+
+        <div id="hazardList"></div>
+        <div class="wactions">
+          <button class="wbtn wbtn-light" id="addHazard">+ 위험 추가</button>
+          <button class="wbtn wbtn-primary" id="generateBtn">⊕ 안전작업계획서에 반영</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============== 설정 모달 ============== -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal sm">
+    <div class="modal-header">
+      <h3>⚙️ AI 분석 설정</h3>
+      <button class="close" onclick="closeSettings()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="set-section">
+        <h4>현재 상태</h4>
+        <div id="aiStatus"></div>
+      </div>
+      <div class="set-section">
+        <h4>🤖 AI 제공자 선택</h4>
+        <p>위험요인 자동 분석에 사용할 LLM을 선택하고 API 키를 입력해주세요. API 키는 이 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
+        <select id="aiProvider">
+          <option value="">사용 안함 (DB 기반 추천만 사용)</option>
+          <option value="anthropic">Anthropic Claude (권장)</option>
+          <option value="openai">OpenAI GPT</option>
+        </select>
+        <input type="password" id="aiApiKey" placeholder="API 키 입력 (sk-... 또는 sk-ant-...)">
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="wbtn wbtn-primary" style="flex:1;padding:10px" onclick="saveSettings()">저장</button>
+          <button class="wbtn wbtn-ghost" style="padding:10px" onclick="testApi()">연결 테스트</button>
+        </div>
+        <p style="font-size:11px;margin-top:10px;line-height:1.5">
+          🔑 <b>API 키 발급</b><br>
+          • Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--woowa-blue)">console.anthropic.com</a><br>
+          • OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--woowa-blue)">platform.openai.com</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   우아한형제들 AI SAFETY · 안전작업계획서 v2
+   ========================================================= */
+
+/* ---------- 위험요인 DB (공사 분야 확장판) ---------- */
+const HAZARD_DB = {
+  "고소작업":[
+    {h:"비계·작업발판 단부에서 추락",m:5,p:4,c:["안전난간(상·중·발끝막이) 설치","안전대 부착설비·이중걸이","작업발판 폭 40cm 이상·고정","개구부 덮개 표지 설치"]},
+    {h:"이동식 사다리 사용 중 전도·낙하",m:4,p:4,c:["A형 사다리 2인 1조","미끄럼방지 받침","3.5m 초과 사용금지(고소작업대 사용)","사다리 상부 작업 금지"]},
+    {h:"공구·자재 낙하로 하부 근로자 충격",m:4,p:3,c:["낙하물방지망·수직보호망 설치","상하 동시작업 금지","공구 낙하방지 끈","하부 출입통제·감시인 배치"]},
+    {h:"안전대 미체결 상태 작업 중 추락",m:5,p:4,c:["안전대 체결 점검 후 작업 시작","안전대 부착설비(생명선) 설치","감독자 입회·점검"]},
+    {h:"작업발판 미설치·파손 상태 추락",m:5,p:3,c:["작업 전 발판 점검·교체","발판 균열·부식 점검","2인 1조 점검"]},
+    {h:"개구부·승강구에서 추락",m:5,p:4,c:["개구부 덮개 설치·고정","경고 표지 부착","안전난간 설치"]},
+    {h:"갱폼·시스템비계 해체 중 추락",m:5,p:3,c:["해체 전 안전대 설치","해체 작업계획서 작성","유도자 배치"]},
+    {h:"고소작업대(스카이) 전도·뒤집힘",m:5,p:3,c:["수평 받침 확보","아우트리거 펼침","경사·연약지반 작업 금지","적재중량 준수"]},
+    {h:"옥상 안전난간 미설치 추락",m:5,p:3,c:["임시 안전난간 설치","안전대 부착설비","경고 표지 부착"]},
+    {h:"곤도라 와이어 절단으로 낙하",m:5,p:2,c:["사용 전 와이어 점검","비상정지 장치 점검","적재중량·정원 준수"]}
+  ],
+  "용접·화기작업":[
+    {h:"불티에 의한 화재·폭발",m:5,p:4,c:["화기작업허가서 발급","불티비산방지포 설치","감시인 1인 상주","소화기 2대 이상 비치"]},
+    {h:"용접흄 흡입으로 호흡기 질환",m:3,p:5,c:["국소배기장치 가동","방진·방독마스크 착용","작업장 환기 확인","주기적 휴식"]},
+    {h:"아크 광선에 의한 안구 상해",m:4,p:4,c:["차광 보안경 착용","주변 차폐막 설치","주변 작업자 보호"]},
+    {h:"가스용기 폭발",m:5,p:2,c:["가스용기 직사광선 차단","역화방지기 설치","사용 후 밸브 잠금","눕히지 않고 세워서 보관"]},
+    {h:"가연성 자재 인접 작업 중 화재",m:5,p:3,c:["반경 5m 가연물 제거","불연성 차폐","감시인 상주","작업 후 30분 잔불 점검"]},
+    {h:"절단 작업 중 비산물에 의한 화상",m:3,p:4,c:["보안경·안면보호구","장갑·앞치마(가죽)","비산방지 차폐"]},
+    {h:"그라인더 디스크 파손으로 비산 부상",m:4,p:3,c:["디스크 규격·균열 점검","측면 사용 금지","보호커버 장착","보안경 착용"]},
+    {h:"가연성 가스 누출에 의한 폭발",m:5,p:2,c:["가스누설경보기","사용 전 누설 점검(비누거품)","호스·연결부 점검"]},
+    {h:"잔류 인화성 물질 화재",m:5,p:2,c:["작업 전 잔류물 제거·청소","가연성 측정","환기 확보"]}
+  ],
+  "정전·전기작업":[
+    {h:"활선 상태 작업 중 감전",m:5,p:3,c:["LOTO(전원차단·잠금·꼬리표)","검전기로 무전압 확인","활선 작업 금지","2인 1조 작업"]},
+    {h:"누전·접지 불량으로 감전",m:5,p:3,c:["접지 상태 점검","누전차단기 설치·점검","절연 보호구 착용"]},
+    {h:"정전 후 잔류전하에 의한 감전",m:5,p:2,c:["방전 후 작업","접지봉으로 잔류전하 방전","검전기 재확인"]},
+    {h:"작업 중 우발적 통전으로 감전",m:5,p:3,c:["전원 차단기 잠금장치","꼬리표 부착·관리자 보관","주변 작업자 통보"]},
+    {h:"절연 불량 공구 사용 중 감전",m:4,p:3,c:["절연공구·내전압 점검","사용 전 외관 점검","손상 시 즉시 교체"]},
+    {h:"분전반 점검 중 아크 플래시",m:5,p:2,c:["방염복·아크 보호장구","안면보호구·절연장갑","원격 차단 활용"]},
+    {h:"변압기 작업 중 폭발·화상",m:5,p:2,c:["고압 작업 자격자 작업","안전거리 확보","비상시 행동요령 사전 교육"]}
+  ],
+  "중장비·크레인작업":[
+    {h:"이동식크레인 전도",m:5,p:3,c:["지반 다짐·받침판 설치","아우트리거 완전 펼침","적재하중표 준수","경사지 작업 금지"]},
+    {h:"인양물 낙하·낙하물 충격",m:5,p:3,c:["줄걸이 자격자","줄걸이 점검·정격하중 준수","유도로프 사용","하부 출입통제"]},
+    {h:"줄걸이 불량으로 인양물 낙하",m:5,p:3,c:["와이어로프 외관 점검","샤클·후크 점검","2점 이상 결속"]},
+    {h:"작업반경 내 근로자 협착",m:5,p:4,c:["작업반경 라바콘·통제선","신호수 배치","경광등·후진경보"]},
+    {h:"신호수 미배치로 충돌",m:5,p:3,c:["신호수 자격자 1명 전담","신호 통일·무전기 사용","사각지대 차단"]},
+    {h:"지게차와 보행자 충돌",m:5,p:4,c:["보행통로 분리","후진경보·청색등","사각지대 거울"]},
+    {h:"굴삭기 후진 시 충돌",m:5,p:4,c:["후방감지기·후방카메라","유도자 배치","작업반경 출입통제"]},
+    {h:"붐·아우트리거 침하로 전도",m:5,p:3,c:["받침판·매트 설치","연약지반 다짐","주기적 수평 점검"]},
+    {h:"크레인 활선 접촉으로 감전",m:5,p:2,c:["가공전선 이격거리 확보(154kV: 5m)","활선 절연방호","감시인 배치"]}
+  ],
+  "밀폐공간작업":[
+    {h:"산소결핍에 의한 질식",m:5,p:3,c:["산소농도 측정(18% 이상)","송풍·환기 가동","구조용 안전대·구명로프"]},
+    {h:"유해가스(황화수소·일산화탄소) 중독",m:5,p:3,c:["유해가스 측정","공기호흡기·송기마스크","감시인 외부 상주"]},
+    {h:"가연성가스 폭발",m:5,p:2,c:["가연성가스 농도 측정(25% LEL 이하)","방폭형 조명·공구","점화원 제거"]},
+    {h:"좁은공간 갇힘 사고",m:4,p:2,c:["탈출 경로 확보","구조용 안전대","비상 신호체계"]},
+    {h:"통신·연락 두절 위급상황 미대응",m:5,p:2,c:["무전기·인터폰 상시 연결","감시인 상주","비상연락망 게시"]},
+    {h:"미인지 상태 진입 사고",m:5,p:2,c:["밀폐공간 표지 부착","출입허가서 발급","외부 잠금장치"]}
+  ],
+  "굴착·토공":[
+    {h:"굴착 사면 붕괴로 매몰",m:5,p:3,c:["기울기 준수(연암 1:0.5)","흙막이 지보공 설치","계측관리·일일점검"]},
+    {h:"흙막이 가시설 붕괴",m:5,p:2,c:["설치 도서대로 시공","스트럿·앵커 점검","인접지반 침하 측정"]},
+    {h:"중장비와 작업자 협착·충돌",m:5,p:4,c:["유도자 배치","작업반경 출입통제","후방감지기·경보"]},
+    {h:"지하매설물 파손(가스·전기·통신)",m:5,p:3,c:["사전 도면 확인·시굴","비파괴 탐사","유관기관 입회"]},
+    {h:"우수 침수",m:4,p:3,c:["배수펌프 상시 가동","우천시 작업 중지","수위 모니터링"]},
+    {h:"인접 건물 침하·균열",m:4,p:2,c:["인접 구조물 계측","설계자 검토","피해 즉시 보고"]}
+  ],
+  "철거·해체":[
+    {h:"구조물 갑작스런 붕괴",m:5,p:3,c:["해체계획서 검토","상부→하부 순서 준수","구조 보강 후 작업"]},
+    {h:"비산먼지·석면 흡입",m:4,p:4,c:["석면조사 의무","방진마스크","살수·집진기 가동"]},
+    {h:"잔재물 낙하",m:4,p:4,c:["낙하방지망·수직보호망","하부 출입통제","감시인 배치"]},
+    {h:"화재 발생(잔류 가연물)",m:4,p:2,c:["가연물 사전 제거","소화기·소화수 비치","감시인 상주"]},
+    {h:"굴뚝·옹벽 도괴",m:5,p:2,c:["전도방지 와이어","순차 해체","작업반경 출입통제"]}
+  ],
+  "콘크리트 타설·양생":[
+    {h:"펌프카 호스 휩쓸림",m:5,p:2,c:["호스 끝단 잡고 작업 금지","호스 고정·유도","아우트리거 점검"]},
+    {h:"거푸집·동바리 붕괴",m:5,p:3,c:["설치 도서대로 시공","수직도·간격 점검","타설 중 모니터링"]},
+    {h:"작업발판 위 낙상",m:4,p:3,c:["발판 미끄럼방지","안전난간 설치","우천 시 작업 중지"]},
+    {h:"콘크리트 비산으로 안구·피부 상해",m:3,p:3,c:["보안경·장갑","피부 노출 최소화","즉시 세척"]},
+    {h:"알칼리 화상",m:3,p:3,c:["고무장갑·장화","피부 접촉 방지","피부 노출 시 즉시 세척"]}
+  ],
+  "도장·미장":[
+    {h:"유기용제 흡입·중독",m:4,p:4,c:["국소배기·전체환기","방독마스크(유기가스용)","MSDS 비치·교육"]},
+    {h:"고소작업 중 추락",m:5,p:3,c:["안전대 체결","작업발판 안전난간","사다리 상부작업 금지"]},
+    {h:"정전기에 의한 화재(분체도장)",m:4,p:2,c:["접지·본딩","방폭형 설비","정전기 방지복"]},
+    {h:"미장 작업 중 시멘트 알칼리 화상",m:3,p:3,c:["고무장갑·장화","피부 접촉 차단","즉시 세척"]}
+  ],
+  "자재 운반·양중":[
+    {h:"중량물 운반 중 허리·근골격계 손상",m:3,p:4,c:["2인 1조 운반","30kg 이상 기계화","스트레칭·작업회전"]},
+    {h:"인양 중 낙하 협착",m:5,p:3,c:["줄걸이 점검","유도로프 사용","하부 출입통제"]},
+    {h:"자재 적재 붕괴",m:4,p:3,c:["적재높이 준수(2m 이내)","파레트 사용","결박·받침"]},
+    {h:"적치물 통로 막힘 미끄러짐",m:3,p:4,c:["통로 1.5m 확보","정리정돈","조명 확보"]}
+  ],
+  "배관·설비":[
+    {h:"배관 내 잔류물질에 의한 화상·중독",m:4,p:3,c:["사전 잔류물 배출","드레인·세척","개인보호구"]},
+    {h:"가스누출 폭발",m:5,p:2,c:["가스농도 측정","점화원 제거","환기 확보"]},
+    {h:"고압라인 분출",m:4,p:2,c:["압력 해방 후 작업","압력게이지 확인","2인 1조"]},
+    {h:"회전체 협착",m:4,p:3,c:["전원차단·LOTO","끼임주의 표지","장갑 착용 금지구간"]},
+    {h:"보온재(석면) 비산",m:4,p:2,c:["석면조사","방진마스크","살수 작업"]}
+  ],
+  "공통 일반작업":[
+    {h:"정리정돈 불량으로 전도",m:3,p:4,c:["통로 확보·정리정돈","미끄럼방지 처리","조명 확보"]},
+    {h:"보호구 미착용으로 부상",m:4,p:3,c:["입출입 시 점검","보호구 비치","감독자 점검"]},
+    {h:"안전교육 미실시 작업",m:4,p:3,c:["TBM 매일 실시","위험요인·대책 공유","서명 관리"]},
+    {h:"야간작업 시야 미확보",m:4,p:3,c:["조도 75lx 이상","반사조끼 착용","경광등 설치"]},
+    {h:"혹서기 열사병",m:4,p:3,c:["10시-15시 작업 자제","휴식·수분 보충","그늘막 설치"]},
+    {h:"혹한기 동상",m:3,p:3,c:["방한복 지급","온풍기·휴게실","작업 시간 조정"]}
+  ]
+};
+
+/* ---------- 위험작업·작업종류·투입장비 ---------- */
+const HAZ_TYPES = [
+  {k:"high",l:"고소작업",workKey:"고소작업"},
+  {k:"fire",l:"화기작업",workKey:"용접·화기작업"},
+  {k:"power",l:"정전작업",workKey:"정전·전기작업"},
+  {k:"heavy",l:"중장비",workKey:"중장비·크레인작업"},
+  {k:"confined",l:"밀폐작업",workKey:"밀폐공간작업"}
+];
+
+/* 공사 투입장비 — 현장 핵심 장비 */
+const EQUIPMENT = [
+  "사다리","이동식 비계","고소작업대","비계",
+  "전동드릴","그라인더","연삭기","용접기","산소절단기",
+  "지게차","호이스트","크레인","굴삭기",
+  "공기압축기","발전기"
+];
+
+const MATRIX = [
+  {key:"common",label:"공통사항",req:true,items:["작업자 안전교육","작업구역 통제","작업공구 장비점검","비상 대피로 확보"]},
+  {key:"high",label:"고소작업",req:false,items:["작업발판","안전대 착용·부착","사다리 아웃트리거","공구 낙하방지"]},
+  {key:"fire",label:"화기작업",req:false,items:["불티 비산방지포","화재감시자 배치","가연성물질 제거","소화기 비치"]},
+  {key:"power",label:"정전작업",req:false,items:["제어실/현장 차단기 내림","방전·접지 실시","활선경보 장치 휴대","절연 보호구 착용"]},
+  {key:"heavy",label:"중장비",req:false,items:["장비 자격증 소지","안전검사 확인","신호수 배치","작업반경 통제"]},
+  {key:"confined",label:"밀폐작업",req:false,items:["송풍기/배풍기 설치","연락수단 확인","휴대용 산소측정기","공기호흡기"]}
+];
+
+/* ---------- State ---------- */
+const state = {
+  basic:{}, equipment:{}, hazTypes:{}, ra:[], matrix:{},
+  workers:[], matrixSize:5
+};
+const wstate = { matrix:5, mode:"text", works:[], general:"", photos:[], hazards:[], appliedSugg:new Set() };
+const settings = {
+  provider: localStorage.getItem('ai_provider') || '',
+  apiKey: localStorage.getItem('ai_api_key') || ''
+};
+
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+const toast = (msg,err=false)=>{
+  const t=$("#toast"); t.textContent=(err?"⚠ ":"✓ ")+msg;
+  t.classList.toggle("err",err); t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2400);
+};
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+/* ============== 공사 작업 종류 (위험작업 자동 매핑 + 일반 작업) ============== */
+function getWorkTypes(){
+  return Object.keys(HAZARD_DB);
+}
+
+/* ============== 1. 기본정보 ============== */
+function renderHazPills(){
+  $("#hazPills").innerHTML = HAZ_TYPES.map(h=>`
+    <label class="haz-pill" data-haz="${h.k}">
+      <input type="checkbox" data-haztype="${h.k}"> ${h.l}
+    </label>
+  `).join("");
+  $$("#hazPills .haz-pill").forEach(el=>{
+    const cb = el.querySelector("input");
+    cb.addEventListener("change",()=>{
+      el.classList.toggle("on",cb.checked);
+      state.hazTypes[cb.dataset.haztype]=cb.checked;
+      renderMatrix();
+    });
+  });
+}
+function renderEquip(){
+  const html = EQUIPMENT.map(e=>`<label class="eq" data-eq="${e}"><input type="checkbox"><span>${e}</span></label>`).join("") + `<label class="eq-etc"><input type="checkbox" data-eq-etc><span>기타:</span><input type="text" data-k="equipEtc" placeholder="직접 입력"></label>`;
+  $("#equipGrid").innerHTML = html;
+  $$("#equipGrid .eq").forEach(el=>{
+    const cb = el.querySelector('input[type=checkbox]');
+    cb.addEventListener("change",()=>{
+      el.classList.toggle("on",cb.checked);
+      state.equipment[el.dataset.eq]=cb.checked;
+    });
+  });
+}
+
+/* 입력 필드 자동 저장 */
+function bindInputs(){
+  $$("[data-k]").forEach(inp=>{
+    inp.addEventListener("input",()=>{ state.basic[inp.dataset.k]=inp.value; });
+  });
+}
+
+/* 작업기간 빠른 선택 */
+function setPeriod(days){
+  let start = $("#startDate").value;
+  if(!start){
+    start = new Date().toISOString().slice(0,10);
+    $("#startDate").value = start;
+    state.basic.startDate = start;
+  }
+  const d = new Date(start);
+  d.setDate(d.getDate()+days);
+  const end = d.toISOString().slice(0,10);
+  $("#endDate").value = end;
+  state.basic.endDate = end;
+  toast(`작업기간 ${days}일 자동 설정`);
+}
+
+/* ============== 3. 안전조치 매트릭스 ============== */
+function renderMatrix(){
+  const wrap = $("#matrix");
+  wrap.innerHTML = MATRIX.map(m=>{
+    const required = m.req || state.hazTypes[m.key];
+    return `
+      <div class="mrow ${required?"req":"dim"}" data-cat="${m.key}">
+        <div class="lbl">${m.label} ${required?'<span class="badge">필수</span>':''}</div>
+        <div class="checks">
+          ${m.items.map((it,i)=>`
+            <label class="chk" data-ci="${m.key}-${i}">
+              <input type="checkbox" ${state.matrix[m.key+"-"+i]?"checked":""}> <span>${it}</span>
+            </label>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+  $$(".mrow .chk").forEach(el=>{
+    const cb = el.querySelector("input");
+    if(cb.checked) el.classList.add("on");
+    cb.addEventListener("change",()=>{
+      el.classList.toggle("on",cb.checked);
+      state.matrix[el.dataset.ci]=cb.checked;
+    });
+  });
+}
+
+/* ============== 5. 작업자 명부 ============== */
+function renderRoster(){
+  const tbody = $("#rosterBody");
+  if(state.workers.length===0){
+    state.workers = [
+      {role:"작업 감독자",name:"",tel:"",edu:""},
+      {role:"작업자",name:"",tel:"",edu:""}
+    ];
+  }
+  tbody.innerHTML = state.workers.map((w,i)=>`
+    <tr>
+      <td>
+        <select data-wi="${i}" data-wf="role" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-family:inherit">
+          <option ${w.role==="작업 감독자"?"selected":""}>작업 감독자</option>
+          <option ${w.role==="작업자"?"selected":""}>작업자</option>
+        </select>
+      </td>
+      <td><input type="text" data-wi="${i}" data-wf="name" value="${w.name||""}" placeholder="성명"></td>
+      <td><input type="text" data-wi="${i}" data-wf="tel" value="${w.tel||""}" placeholder="010-0000-0000"></td>
+      <td>
+        <select data-wi="${i}" data-wf="edu" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-family:inherit">
+          <option value="">선택</option>
+          <option ${w.edu==="O"?"selected":""}>O (이수)</option>
+          <option ${w.edu==="X"?"selected":""}>X (미이수)</option>
+          <option ${w.edu==="N/A"?"selected":""}>N/A (해당없음)</option>
+        </select>
+      </td>
+      <td><input type="text" data-wi="${i}" data-wf="sign" value="${w.sign||""}" placeholder="(서명)"></td>
+      <td>${state.workers.length>1?`<button class="small-btn del" onclick="removeWorker(${i})">×</button>`:""}</td>
+    </tr>
+  `).join("");
+  $$("#rosterBody [data-wi]").forEach(inp=>{
+    inp.addEventListener("input",e=>{
+      state.workers[+inp.dataset.wi][inp.dataset.wf] = inp.value;
+    });
+  });
+}
+function addWorker(){ state.workers.push({role:"작업자",name:"",tel:"",edu:""}); renderRoster(); }
+function removeWorker(i){ state.workers.splice(i,1); renderRoster(); }
+$("#addWorker").addEventListener("click",addWorker);
+
+/* ============== 위험성평가 표 ============== */
+function renderRA(){
+  const tbody = $("#raTableBody");
+  if(state.ra.length===0){
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--ink-soft);padding:20px">위 버튼을 눌러 AI 위험성평가를 시작하거나, <button class="small-btn add" onclick="addEmptyRow()">+ 직접 행 추가</button> 하여 작성할 수 있습니다.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.ra.map((r,i)=>{
+    const score=r.sev*r.prob, lvl=riskLevel(score, state.matrixSize||5);
+    return `
+      <tr>
+        <td><input type="text" value="${r.process||""}" oninput="state.ra[${i}].process=this.value"></td>
+        <td><textarea oninput="state.ra[${i}].hazard=this.value">${r.hazard||""}</textarea></td>
+        <td class="c"><input type="number" min="1" max="5" value="${r.sev}" oninput="state.ra[${i}].sev=+this.value;renderRA()" style="text-align:center"></td>
+        <td class="c"><input type="number" min="1" max="5" value="${r.prob}" oninput="state.ra[${i}].prob=+this.value;renderRA()" style="text-align:center"></td>
+        <td class="c"><span class="lvl ${lvl.c}">${lvl.l}</span></td>
+        <td><textarea oninput="state.ra[${i}].countermeasures=this.value.split('\\n')">${(r.countermeasures||[]).join("\n")}</textarea></td>
+        <td class="c"><button class="small-btn del" onclick="removeRA(${i})">×</button></td>
+      </tr>
+    `;
+  }).join("") + `<tr><td colspan="7" style="text-align:center;padding:8px"><button class="small-btn add" onclick="addEmptyRow()">+ 행 추가</button></td></tr>`;
+}
+function riskLevel(score, matrix){
+  if(matrix===3){
+    if(score<=2) return {l:"하", c:"low"};
+    if(score<=4) return {l:"중", c:"mid"};
+    if(score<=6) return {l:"상", c:"high"};
+    return {l:"매우상", c:"crit"};
+  } else {
+    if(score<=4) return {l:"하("+score+")", c:"low"};
+    if(score<=9) return {l:"중("+score+")", c:"mid"};
+    if(score<=15) return {l:"상("+score+")", c:"high"};
+    return {l:"매우상("+score+")", c:"crit"};
+  }
+}
+function addEmptyRow(){ state.ra.push({process:"",hazard:"",sev:3,prob:3,countermeasures:[""]}); renderRA(); }
+function removeRA(i){ state.ra.splice(i,1); renderRA(); }
+
+/* ============== 위험성평가 Wizard ============== */
+$("#openRaBtn").addEventListener("click",()=>{
+  // 위험작업 체크된 것을 초기 작업으로 자동 매핑
+  const autoWorks = HAZ_TYPES.filter(h=>state.hazTypes[h.k]).map(h=>h.workKey);
+  Object.assign(wstate,{mode:"text",works:autoWorks.slice(),general:"",photos:[],hazards:[],appliedSugg:new Set()});
+  wgo(1);
+  $("#raModal").classList.add("show");
+});
+function closeRa(){ $("#raModal").classList.remove("show"); }
+$("#raModal").addEventListener("click",e=>{ if(e.target.id==="raModal") closeRa(); });
+function wgo(n){
+  $$(".wstep").forEach(s=>s.classList.remove("active"));
+  $("#w"+n).classList.add("active");
+  document.querySelector(".modal-body").scrollTop=0;
+  if(n===3) renderWorks();
+}
+$$("#w1 .pick").forEach(el=>el.addEventListener("click",()=>{ wstate.mode=el.dataset.mode; wgo(2); }));
+$$("#w2 .pick").forEach(el=>el.addEventListener("click",()=>{
+  wstate.matrix=+el.dataset.matrix;
+  state.matrixSize=wstate.matrix;
+  $("#matrixLabel").textContent = wstate.matrix+"x"+wstate.matrix;
+  wgo(3);
+}));
+
+function renderWorks(){
+  const wrap=$("#workList"); wrap.innerHTML="";
+  getWorkTypes().forEach(w=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.textContent=w;
+    if(wstate.works.includes(w)) b.classList.add("active");
+    b.addEventListener("click",()=>{
+      if(wstate.works.includes(w)) wstate.works=wstate.works.filter(x=>x!==w);
+      else wstate.works.push(w);
+      b.classList.toggle("active");
+    });
+    wrap.appendChild(b);
+  });
+}
+$("#toGeneral").addEventListener("click",()=>{
+  if(wstate.works.length===0){ toast("작업 종류를 1개 이상 선택해주세요",true); return; }
+  $("#photoArea").style.display = wstate.mode==="photo"?"block":"none";
+  $("#selectedTags").innerHTML = wstate.works.map(w=>`<span class="tag">${w}</span>`).join("");
+  // 일반 사항 자동 채움 (기본정보에서)
+  const b = state.basic;
+  const pre = [b.location && `장소: ${b.location}`, b.workDesc && `작업: ${b.workDesc}`, b.workerCount && `인원: ${b.workerCount}명`].filter(Boolean).join(" · ");
+  if(pre && !$("#generalText").value) $("#generalText").value = pre;
+  wgo(4);
+});
+$("#photoDrop").addEventListener("click",()=>$("#photoInput").click());
+$("#photoInput").addEventListener("change",e=>{
+  Array.from(e.target.files).forEach(f=>{
+    const url=URL.createObjectURL(f);
+    wstate.photos.push({url,file:f,name:f.name});
+  });
+  renderThumbs();
+});
+function renderThumbs(){
+  $("#photoThumbs").innerHTML = wstate.photos.map((p,i)=>`
+    <div style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)">
+      <img src="${p.url}" style="width:100%;height:100%;object-fit:cover">
+      <button onclick="removePhoto(${i})" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;width:22px;height:22px;border-radius:99px">×</button>
+    </div>
+  `).join("");
+}
+function removePhoto(i){ wstate.photos.splice(i,1); renderThumbs(); }
+$("#toHazards").addEventListener("click",()=>{
+  wstate.general = $("#generalText").value.trim();
+  // 작업별로 빈 카드 1개씩 시작
+  if(wstate.hazards.length===0){
+    wstate.hazards = wstate.works.map(w=>({process:w,hazard:"",sev:3,prob:3,countermeasures:[],_phRef:placeholderForWork(w)}));
+  }
+  renderHazards();
+  wgo(5);
+});
+function placeholderForWork(work){
+  const map = {
+    "고소작업":"예: 비계 작업발판에서 안전대 미체결로 추락",
+    "용접·화기작업":"예: 그라인더 작업 중 불티가 인근 가연물에 비산",
+    "정전·전기작업":"예: 활선 상태 분전반 작업 중 감전",
+    "중장비·크레인작업":"예: 신호수 미배치 상태 크레인 인양 중 작업자 협착",
+    "밀폐공간작업":"예: 환기 미실시 상태 진입으로 산소결핍",
+    "굴착·토공":"예: 굴착 사면 붕괴로 작업자 매몰",
+    "철거·해체":"예: 상부 잔재물 낙하로 하부 작업자 충격",
+    "콘크리트 타설·양생":"예: 거푸집·동바리 붕괴로 인한 매몰",
+    "도장·미장":"예: 밀폐공간 도장 중 유기용제 흡입·중독",
+    "자재 운반·양중":"예: 인양 중 줄걸이 끊어져 자재 낙하",
+    "배관·설비":"예: 배관 내 잔류 가스 누출로 폭발",
+    "공통 일반작업":"예: 정리정돈 불량으로 통로 자재에 걸려 전도"
+  };
+  return map[work] || "예: 작업 중 발생할 수 있는 위험상황을 구체적으로 작성";
+}
+function renderHazards(){
+  const wrap = $("#hazardList"); wrap.innerHTML = "";
+  wstate.hazards.forEach((h,idx)=>{
+    const sug = HAZARD_DB[h.process] || [];
+    const div = document.createElement("div");
+    div.className="hazard-block";
+    div.innerHTML = `
+      <div class="head">
+        <div>
+          <span class="num">${idx+1}</span>
+          <select onchange="wstate.hazards[${idx}].process=this.value;wstate.hazards[${idx}]._phRef=placeholderForWork(this.value);renderHazards()" style="margin-left:6px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);font-weight:700;font-size:12px;max-width:240px">
+            ${wstate.works.map(w=>`<option ${w===h.process?"selected":""}>${w}</option>`).join("")}
+          </select>
+        </div>
+        ${wstate.hazards.length>1?`<button class="rm" onclick="wstate.hazards.splice(${idx},1);renderHazards()">삭제</button>`:""}
+      </div>
+      <textarea onchange="wstate.hazards[${idx}].hazard=this.value" placeholder="${h._phRef||placeholderForWork(h.process)}">${h.hazard||""}</textarea>
+      <div class="scoring">
+        <span>중대성</span>
+        <select onchange="wstate.hazards[${idx}].sev=+this.value;renderHazards()">
+          ${[1,2,3,4,5].map(n=>`<option value="${n}" ${h.sev===n?"selected":""}>${n}</option>`).join("")}
+        </select>
+        <span>가능성</span>
+        <select onchange="wstate.hazards[${idx}].prob=+this.value;renderHazards()">
+          ${[1,2,3,4,5].map(n=>`<option value="${n}" ${h.prob===n?"selected":""}>${n}</option>`).join("")}
+        </select>
+        <span>위험도: <b style="color:var(--woowa-red)">${h.sev*h.prob}</b></span>
+        <span style="margin-left:auto;font-size:11px">대책: ${(h.countermeasures||[]).length}개</span>
+      </div>
+      <div class="suggested">
+        <span style="font-size:11px;color:var(--ink-soft);align-self:center">💡 자주 발생 (클릭=추가):</span>
+        ${sug.map((s,si)=>`<button class="sugg-chip ${wstate.appliedSugg.has(h.process+"::"+si)?"added":""}" onclick="addSugg('${h.process}',${si})">${s.h.length>30?s.h.slice(0,30)+"…":s.h}</button>`).join("")}
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+/* 자주 발생 칩: 누적 추가 (현재 빈 블록이면 채우고, 아니면 새 블록 추가) */
+function addSugg(work, si){
+  const s = HAZARD_DB[work][si];
+  const key = work+"::"+si;
+  // 이미 추가된 것은 중복 방지
+  if(wstate.appliedSugg.has(key)){
+    toast("이미 추가된 위험요인입니다",true);
+    return;
+  }
+  wstate.appliedSugg.add(key);
+
+  // 현재 작업과 일치하는 빈 블록이 있으면 그것을 채우고, 없으면 새 블록 추가
+  let target = wstate.hazards.find(h=>h.process===work && (!h.hazard||!h.hazard.trim()));
+  if(target){
+    target.hazard = s.h;
+    target.sev = clamp(s.m,1,wstate.matrix);
+    target.prob = clamp(s.p,1,wstate.matrix);
+    target.countermeasures = s.c.slice();
+  } else {
+    wstate.hazards.push({
+      process: work,
+      hazard: s.h,
+      sev: clamp(s.m,1,wstate.matrix),
+      prob: clamp(s.p,1,wstate.matrix),
+      countermeasures: s.c.slice(),
+      _phRef: placeholderForWork(work)
+    });
+  }
+  renderHazards();
+  toast("위험요인 추가됨");
+}
+
+$("#addHazard").addEventListener("click",()=>{
+  const work = wstate.works[0]||"공통 일반작업";
+  wstate.hazards.push({process:work,hazard:"",sev:3,prob:3,countermeasures:[],_phRef:placeholderForWork(work)});
+  renderHazards();
+});
+
+$("#generateBtn").addEventListener("click",()=>{
+  const filled = wstate.hazards.filter(h=>h.hazard&&h.hazard.trim());
+  if(filled.length===0){ toast("위험요인을 1개 이상 입력해주세요",true); return; }
+  filled.forEach(h=>{
+    if(!h.countermeasures||h.countermeasures.length===0){
+      const list = HAZARD_DB[h.process]||[];
+      const m = list.find(s=>h.hazard.includes(s.h.slice(0,8))||s.h.includes(h.hazard.slice(0,8)));
+      if(m){ h.sev=clamp(m.m,1,wstate.matrix); h.prob=clamp(m.p,1,wstate.matrix); h.countermeasures=m.c.slice(); }
+      else h.countermeasures=["관리자 추가 검토 필요","작업 전 TBM 실시","개인보호구 착용 점검"];
+    }
+  });
+  const newRows = filled.map(h=>({process:h.process,hazard:h.hazard,sev:h.sev,prob:h.prob,countermeasures:h.countermeasures.slice()}));
+  state.ra = state.ra.concat(newRows);
+  renderRA();
+  closeRa();
+  toast(`위험성평가 ${newRows.length}건이 안전작업계획서에 반영되었습니다`);
+});
+
+/* ============== 🤖 LLM API 연동 ============== */
+async function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function callClaude(prompt, photos){
+  const content = [];
+  for(const p of photos){
+    const b64 = await fileToBase64(p.file);
+    content.push({
+      type:"image",
+      source:{ type:"base64", media_type: p.file.type||"image/jpeg", data: b64 }
+    });
+  }
+  content.push({type:"text", text: prompt});
+
+  const r = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'x-api-key': settings.apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true',
+      'content-type':'application/json'
+    },
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens: 4096,
+      messages:[{role:'user', content}]
+    })
+  });
+  if(!r.ok){
+    const t = await r.text();
+    throw new Error(`Claude API 오류: ${r.status} ${t.slice(0,200)}`);
+  }
+  const data = await r.json();
+  return data.content[0].text;
+}
+
+async function callOpenAI(prompt, photos){
+  const content = [{type:"text", text: prompt}];
+  for(const p of photos){
+    const b64 = await fileToBase64(p.file);
+    content.push({
+      type:"image_url",
+      image_url:{ url:`data:${p.file.type||'image/jpeg'};base64,${b64}` }
+    });
+  }
+  const r = await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{
+      'Authorization': `Bearer ${settings.apiKey}`,
+      'content-type':'application/json'
+    },
+    body: JSON.stringify({
+      model: photos.length?'gpt-4o':'gpt-4o-mini',
+      max_tokens: 4096,
+      messages:[{role:'user', content}]
+    })
+  });
+  if(!r.ok){
+    const t = await r.text();
+    throw new Error(`OpenAI API 오류: ${r.status} ${t.slice(0,200)}`);
+  }
+  const data = await r.json();
+  return data.choices[0].message.content;
+}
+
+function buildPrompt(){
+  return `당신은 한국 산업안전 전문가입니다. 다음 공사현장 작업의 위험요인을 분석하여 위험성평가를 작성해주세요.
+
+【작업 종류】
+${wstate.works.join(', ')}
+
+【작업 일반사항】
+${wstate.general||'(미입력)'}
+
+【평가 매트릭스】
+빈도강도법 ${wstate.matrix}x${wstate.matrix} (중대성 1~${wstate.matrix}, 가능성 1~${wstate.matrix})
+
+【반환 형식】
+반드시 다음 JSON 배열만 반환하세요. 설명 없이 JSON만 출력하세요.
+[
+  {
+    "process": "작업종류 (위 목록 중 하나)",
+    "hazard": "위험요인을 구체적이고 한국 산업안전보건법 용어로 작성",
+    "sev": 1~${wstate.matrix} 정수,
+    "prob": 1~${wstate.matrix} 정수,
+    "countermeasures": ["안전대책1","안전대책2","안전대책3","안전대책4"]
+  }
+]
+
+【지침】
+- 8~12개 위험요인을 도출하세요
+- 사진이 있으면 사진 속 위험요소를 우선 분석하세요
+- 산업안전보건기준에 관한 규칙·KOSHA Guide를 참고하세요
+- 안전대책은 공학적·관리적·개인보호구 순으로 구체적으로 작성하세요
+- 한국어로 작성하세요`;
+}
+
+async function aiAnalyze(){
+  if(!settings.provider || !settings.apiKey){
+    toast("먼저 우측 상단 ⚙️에서 AI 설정을 완료해주세요",true);
+    return;
+  }
+  if(wstate.works.length===0){
+    toast("작업 종류를 먼저 선택해주세요",true);
+    return;
+  }
+  $("#aiLoading").classList.add("show");
+  $("#aiAnalyzeBtn").disabled = true;
+  try{
+    const prompt = buildPrompt();
+    const text = settings.provider==='anthropic'
+      ? await callClaude(prompt, wstate.photos)
+      : await callOpenAI(prompt, wstate.photos);
+    // JSON 파싱
+    const m = text.match(/\[[\s\S]*\]/);
+    if(!m) throw new Error("JSON 응답을 파싱할 수 없습니다");
+    const items = JSON.parse(m[0]);
+    if(!Array.isArray(items)||items.length===0) throw new Error("위험요인 결과가 비어있습니다");
+    // 기존 빈 블록 제거 + AI 결과 추가
+    wstate.hazards = wstate.hazards.filter(h=>h.hazard&&h.hazard.trim());
+    items.forEach(it=>{
+      wstate.hazards.push({
+        process: wstate.works.includes(it.process)?it.process:wstate.works[0],
+        hazard: it.hazard||"",
+        sev: clamp(parseInt(it.sev)||3,1,wstate.matrix),
+        prob: clamp(parseInt(it.prob)||3,1,wstate.matrix),
+        countermeasures: Array.isArray(it.countermeasures)?it.countermeasures:[String(it.countermeasures||"")],
+        _phRef: placeholderForWork(it.process)
+      });
+    });
+    renderHazards();
+    toast(`AI가 ${items.length}건의 위험요인을 분석했습니다`);
+  }catch(e){
+    console.error(e);
+    toast("AI 분석 실패: "+e.message,true);
+  }finally{
+    $("#aiLoading").classList.remove("show");
+    $("#aiAnalyzeBtn").disabled = false;
+  }
+}
+$("#aiAnalyzeBtn").addEventListener("click",aiAnalyze);
+
+/* ============== 설정 모달 ============== */
+$("#settingsBtn").addEventListener("click",openSettings);
+function openSettings(){
+  $("#aiProvider").value = settings.provider||'';
+  $("#aiApiKey").value = settings.apiKey||'';
+  updateAiStatus();
+  $("#settingsModal").classList.add("show");
+}
+function closeSettings(){ $("#settingsModal").classList.remove("show"); }
+$("#settingsModal").addEventListener("click",e=>{ if(e.target.id==="settingsModal") closeSettings(); });
+
+function saveSettings(){
+  settings.provider = $("#aiProvider").value;
+  settings.apiKey = $("#aiApiKey").value.trim();
+  localStorage.setItem('ai_provider', settings.provider);
+  localStorage.setItem('ai_api_key', settings.apiKey);
+  updateAiStatus();
+  toast("설정이 저장되었습니다");
+}
+
+async function testApi(){
+  const provider = $("#aiProvider").value;
+  const key = $("#aiApiKey").value.trim();
+  if(!provider||!key){ toast("제공자와 API 키를 입력해주세요",true); return; }
+  // 임시 적용
+  const old = {...settings};
+  settings.provider=provider; settings.apiKey=key;
+  toast("API 연결 테스트 중...");
+  try{
+    const fn = provider==='anthropic'?callClaude:callOpenAI;
+    const r = await fn("간단히 '연결 성공'이라고만 답하세요.", []);
+    if(r) toast("✓ 연결 성공: "+r.slice(0,30));
+  }catch(e){
+    toast("연결 실패: "+e.message,true);
+  }finally{
+    Object.assign(settings,old);
+  }
+}
+
+function updateAiStatus(){
+  const status = $("#aiStatus");
+  const badge = $("#aiStatusBadge");
+  if(settings.provider && settings.apiKey){
+    const name = settings.provider==='anthropic'?'Anthropic Claude':'OpenAI GPT';
+    status.innerHTML = `<span class="ai-status on">● 활성화: ${name}</span> <span style="font-size:11px;color:var(--ink-soft)">키: ${settings.apiKey.slice(0,8)}...${settings.apiKey.slice(-4)}</span>`;
+    badge.textContent = "AI 활성화 ✓";
+    badge.style.background = "var(--woowa-mint-bg)";
+    badge.style.color = "var(--woowa-mint-deep)";
+  } else {
+    status.innerHTML = `<span class="ai-status off">● 비활성화</span> <span style="font-size:11px;color:var(--ink-soft)">DB 기반 추천만 사용 가능합니다</span>`;
+    badge.textContent = "AI 미설정";
+    badge.style.background = "#fff5e6";
+    badge.style.color = "var(--woowa-orange)";
+  }
+}
+
+/* ============== 서명 패드 (작성자 전용) ============== */
+const sigPads = {};
+function initSigPads(){
+  ["Writer"].forEach(k=>{
+    const c = document.getElementById("sig"+k);
+    if(!c) return;
+    const r = c.getBoundingClientRect();
+    c.width = r.width * 2; c.height = r.height * 2;
+    c.getContext("2d").scale(2,2);
+    sigPads[k] = new SignaturePad(c,{backgroundColor:"#fff",penColor:"#0f1734"});
+  });
+}
+function clearSig(k){ sigPads[k]?.clear(); }
+window.addEventListener("resize",()=>{ setTimeout(initSigPads,200); });
+
+/* ============== 저장/불러오기/Excel/PDF/인쇄 ============== */
+function snapshot(){
+  $$("[data-k]").forEach(inp=>state.basic[inp.dataset.k]=inp.value);
+  return {
+    version:"2.1", savedAt:new Date().toISOString(),
+    basic:state.basic, equipment:state.equipment, hazTypes:state.hazTypes,
+    ra:state.ra, matrix:state.matrix, matrixSize:state.matrixSize,
+    workers:state.workers,
+    sigWriter: sigPads.Writer?.toDataURL(),
+    // 확인자 서명은 PDF 출력 후 담당자가 직접 작성
+    sigConfirm: null
+  };
+}
+function applySnapshot(s){
+  state.basic = s.basic||{};
+  state.equipment = s.equipment||{};
+  state.hazTypes = s.hazTypes||{};
+  state.ra = s.ra||[];
+  state.matrix = s.matrix||{};
+  state.matrixSize = s.matrixSize||5;
+  state.workers = s.workers||[];
+  $$("[data-k]").forEach(inp=>{ if(s.basic[inp.dataset.k]!=null) inp.value=s.basic[inp.dataset.k]; });
+  $$("#equipGrid .eq").forEach(el=>{
+    const k = el.dataset.eq;
+    const cb = el.querySelector("input[type=checkbox]");
+    if(s.equipment[k]){ cb.checked=true; el.classList.add("on"); }
+  });
+  $$("#hazPills .haz-pill").forEach(el=>{
+    const cb = el.querySelector("input");
+    if(s.hazTypes[cb.dataset.haztype]){ cb.checked=true; el.classList.add("on"); }
+  });
+  renderMatrix(); renderRA(); renderRoster();
+  setTimeout(()=>{
+    if(s.sigWriter) sigPads.Writer?.fromDataURL(s.sigWriter);
+  },300);
+}
+$("#saveBtn").addEventListener("click",()=>{
+  const data = snapshot();
+  const name = (state.basic.vendor||"안전작업계획서") + "_" + new Date().toISOString().slice(0,10) + ".json";
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  toast("작성 중인 내용이 파일로 저장되었습니다");
+});
+
+/* 작성자 제출 — 사전 점검 후 PDF 다운로드 */
+function validateBeforeSubmit(){
+  if(!sigPads.Writer || sigPads.Writer.isEmpty()){
+    toast("작성자 서명을 먼저 해주세요", true);
+    document.getElementById("sigWriter")?.scrollIntoView({behavior:"smooth", block:"center"});
+    return false;
+  }
+  if(!state.basic.writerName || !state.basic.writerOrg){
+    toast("작성자 소속·성명을 입력해주세요", true);
+    return false;
+  }
+  if(!state.basic.vendor){
+    toast("협력업체명을 입력해주세요", true);
+    return false;
+  }
+  return true;
+}
+
+const submitBtn = document.getElementById("submitBtn");
+if(submitBtn){
+  submitBtn.addEventListener("click", ()=>{
+    if(!validateBeforeSubmit()) return;
+    // 기존 PDF 버튼 동작 트리거
+    document.getElementById("pdfBtn").click();
+    toast("PDF 생성 중... 저장 후 담당자에게 메일·카톡으로 전달하세요");
+  });
+}
+
+const emailBtn = document.getElementById("emailBtn");
+if(emailBtn){
+  emailBtn.addEventListener("click", ()=>{
+    if(!validateBeforeSubmit()) return;
+    const v = state.basic.vendor || "수급업체";
+    const period = `${state.basic.startDate||""} ~ ${state.basic.endDate||""}`;
+    const subject = `[안전작업계획서 제출] ${v} - ${state.basic.workDesc||"작업"}`;
+    const body =
+`안녕하세요. ${v}입니다.
+
+아래 작업에 대한 안전작업계획서를 제출합니다.
+PDF 파일을 첨부하였으니 검토 부탁드립니다.
+
+▣ 작업개요
+  • 협력업체: ${v}
+  • 작업내용: ${state.basic.workDesc||"-"}
+  • 작업기간: ${period}
+  • 작업장소: ${state.basic.location||"-"}
+  • 작성자: ${state.basic.writerOrg||""} ${state.basic.writerName||""}
+
+※ 첨부된 PDF의 확인자 서명란에 서명 후 보관 부탁드립니다.
+
+감사합니다.`;
+    const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+  });
+}
+$("#loadBtn").addEventListener("click",()=>{
+  const inp = document.createElement("input"); inp.type="file"; inp.accept=".json";
+  inp.onchange = ()=>{
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{ try{ applySnapshot(JSON.parse(r.result)); toast("불러오기 완료"); }catch(e){ toast("파일 형식 오류",true); } };
+    r.readAsText(f);
+  };
+  inp.click();
+});
+$("#xlsxBtn").addEventListener("click",()=>{
+  const wb = XLSX.utils.book_new();
+  const b = state.basic;
+  const basic = [
+    ["우아한형제들 안전작업계획서"],
+    ["작성일", new Date().toISOString().slice(0,10)], [],
+    ["1. 작업개요 및 기본정보"],
+    ["작업허가부서",b.dept||"","담당자",b.owner||"","연락처",b.ownerTel||""],
+    ["협력업체명",b.vendor||"","협력사 감독자",b.supervisor||"","연락처",b.supervisorTel||""],
+    ["작업기간",`${b.startDate||""} ~ ${b.endDate||""}`,"작업장소",b.location||""],
+    ["작업내용",b.workDesc||"","작업인원",b.workerCount||""],
+    ["투입장비", Object.entries(state.equipment).filter(([_,v])=>v).map(([k])=>k).join(", ")],
+    ["위험작업", HAZ_TYPES.filter(h=>state.hazTypes[h.k]).map(h=>h.l).join(", ")]
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(basic), "1.기본정보");
+
+  const ra = [["공정/작업","작업 시 위험성","중대성","가능성","위험도","위험등급","안전대책"]];
+  state.ra.forEach(r=>{
+    const lvl = riskLevel(r.sev*r.prob, state.matrixSize||5);
+    ra.push([r.process,r.hazard,r.sev,r.prob,r.sev*r.prob,lvl.l.replace(/\(.*\)/,""),(r.countermeasures||[]).join(" / ")]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(ra);
+  ws2["!cols"]=[{wch:20},{wch:50},{wch:8},{wch:8},{wch:8},{wch:10},{wch:60}];
+  XLSX.utils.book_append_sheet(wb, ws2, "2.위험성평가");
+
+  const m = [["카테고리","항목","체크"]];
+  MATRIX.forEach(c=>c.items.forEach((it,i)=>m.push([c.label,it,state.matrix[c.key+"-"+i]?"O":""])));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(m), "3.안전조치");
+
+  const w = [["구분","성명","연락처","건설기초안전교육 이수여부"]];
+  state.workers.forEach(x=>w.push([x.role||"",x.name||"",x.tel||"",x.edu||""]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(w), "4.작업자명부");
+
+  XLSX.writeFile(wb, `안전작업계획서_${b.vendor||"무명"}_${new Date().toISOString().slice(0,10)}.xlsx`);
+});
+$("#pdfBtn").addEventListener("click",async()=>{
+  toast("PDF 생성 중... (잠시만 기다려주세요)");
+  const target = $("#docRoot");
+  const canvas = await html2canvas(target,{scale:1.5,backgroundColor:"#fff",useCORS:true});
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF("p","mm","a4");
+  const pw = pdf.internal.pageSize.getWidth();
+  const ph = pdf.internal.pageSize.getHeight();
+  const w = pw-16;
+  const pxPerPage = canvas.width * (ph-16) / w;
+  let drawn=0;
+  while(drawn<canvas.height){
+    const c2 = document.createElement("canvas");
+    c2.width = canvas.width;
+    c2.height = Math.min(pxPerPage, canvas.height-drawn);
+    c2.getContext("2d").drawImage(canvas,0,drawn,canvas.width,c2.height,0,0,canvas.width,c2.height);
+    const slice = c2.toDataURL("image/png");
+    if(drawn>0) pdf.addPage();
+    pdf.addImage(slice,"PNG",8,8,w,(c2.height/canvas.width)*w);
+    drawn += c2.height;
+  }
+  pdf.save(`안전작업계획서_${state.basic.vendor||"무명"}_${new Date().toISOString().slice(0,10)}.pdf`);
+});
+$("#printBtn").addEventListener("click",()=>window.print());
+
+/* ============== 초기화 ============== */
+renderHazPills();
+renderEquip();
+renderMatrix();
+renderRA();
+renderRoster();
+bindInputs();
+setTimeout(initSigPads, 200);
+$("[data-k=signDate]").value = new Date().toISOString().slice(0,10);
+$("#startDate").value = new Date().toISOString().slice(0,10);
+state.basic.startDate = $("#startDate").value;
+updateAiStatus();
+</script>
+</body>
+</html>
